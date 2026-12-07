@@ -1,0 +1,36 @@
+// Shows the moves as "1. e4 e5  2. Nf3 Nc6 ...". Two moves per row, built with recursion.
+function renderRows(moves, index, rows) {
+  if (index >= moves.length) {
+    return rows
+  }
+
+  let blackMove = ''
+  if (index + 1 < moves.length) {
+    blackMove = moves[index + 1]
+  }
+
+  rows.push(
+    <li key={index}>
+      <span className="move-number">{index / 2 + 1}.</span>
+      <span className="move">{moves[index]}</span>
+      <span className="move">{blackMove}</span>
+    </li>,
+  )
+  return renderRows(moves, index + 2, rows)
+}
+
+function MoveList({ moves }) {
+  let content = <p className="no-moves">No moves yet</p>
+  if (moves.length > 0) {
+    content = <ol className="move-list">{renderRows(moves, 0, [])}</ol>
+  }
+
+  return (
+    <aside className="history">
+      <h2>Moves</h2>
+      {content}
+    </aside>
+  )
+}
+
+export default MoveList

@@ -44,6 +44,18 @@ Then open the address Vite prints (usually http://localhost:5173).
 | `npm run lint`    | Check that only `if` statements are used |
 | `npm test`        | Run the chess rules tests             |
 
-## Status
+## Features
 
-Work in progress: right now this is an empty React skeleton. The chess game comes next.
+- Full chess rules: every piece moves correctly
+- Check, checkmate and stalemate
+- Castling (both sides), en passant and pawn promotion (pick queen, rook, bishop or knight)
+- Possible moves shown as dots when you select a piece
+- Move history in standard chess notation (`e4`, `Nf3`, `O-O`, `exd6`, `Qh4#`)
+- Undo and New game buttons
+
+Not included: draw by threefold repetition, the 50-move rule and insufficient material.
+
+## Stats
+
+- `if` statements in the game: **197**
+- loops, `switch`es and ternaries: **0**

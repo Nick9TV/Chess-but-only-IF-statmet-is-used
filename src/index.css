@@ -120,8 +120,14 @@ h1 {
   color: #ffd75e;
 }
 
-.new-game {
+.buttons {
+  display: flex;
+  gap: 12px;
   margin-top: 20px;
+}
+
+.undo,
+.new-game {
   padding: 10px 22px;
   font-size: 1rem;
   border: none;
@@ -133,6 +139,67 @@ h1 {
 
 .new-game:hover {
   background: #95c95f;
+}
+
+.undo {
+  background: #5d5a55;
+}
+
+.undo:hover {
+  background: #74706a;
+}
+
+.undo:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.history {
+  width: 200px;
+  max-height: calc(var(--square) * 8);
+  overflow-y: auto;
+  background: #262421;
+  border-radius: 8px;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.history h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: #bbb;
+}
+
+.no-moves {
+  margin: 0;
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.move-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.95rem;
+}
+
+.move-list li {
+  display: grid;
+  grid-template-columns: 2.5em 1fr 1fr;
+  padding: 2px 0;
+}
+
+.move-number {
+  color: #888;
 }
 
 .board-wrap {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Board from './components/Board.jsx'
+import MoveList from './components/MoveList.jsx'
 import PromotionPicker from './components/PromotionPicker.jsx'
 import { colorOf, otherColor } from './logic/board.js'
 import {
@@ -11,6 +12,7 @@ import {
   legalTargets,
   makeMove,
 } from './logic/rules.js'
+import { moveToText } from './logic/notation.js'
 
 function colorName(color) {
   if (color === 'w') {
@@ -24,6 +26,9 @@ function App() {
   const [selected, setSelected] = useState(-1)
   // When a pawn reaches the last rank we wait here for the player to pick a piece.
   const [pendingPromotion, setPendingPromotion] = useState(null)
+  // Every earlier position (for undo) and every move written down (for the history).
+  const [past, setPast] = useState([])
+  const [moves, setMoves] = useState([])
 
   const board = position.board
   const turn = position.turn
@@ -79,14 +84,36 @@ function App() {
       return
     }
 
-    setPosition(makeMove(position, selected, index, 'Q'))
+    playMove(selected, index, 'Q')
+  }
+
+  // Remembers the current position for undo, writes the move down, then plays it.
+  function playMove(from, to, promotion) {
+    const newPast = past.slice()
+    newPast.push(position)
+    const newMoves = moves.slice()
+    newMoves.push(moveToText(position, from, to, promotion))
+
+    setPast(newPast)
+    setMoves(newMoves)
+    setPosition(makeMove(position, from, to, promotion))
     setSelected(-1)
   }
 
   function choosePromotion(pieceType) {
-    setPosition(makeMove(position, pendingPromotion.from, pendingPromotion.to, pieceType))
+    playMove(pendingPromotion.from, pendingPromotion.to, pieceType)
     setPendingPromotion(null)
+  }
+
+  function undo() {
+    if (past.length === 0) {
+      return
+    }
+    setPosition(past[past.length - 1])
+    setPast(past.slice(0, past.length - 1))
+    setMoves(moves.slice(0, moves.length - 1))
     setSelected(-1)
+    setPendingPromotion(null)
   }
 
   function cancelPromotion() {
@@ -98,6 +125,8 @@ function App() {
     setPosition(initialPosition())
     setSelected(-1)
     setPendingPromotion(null)
+    setPast([])
+    setMoves([])
   }
 
   let targets = {}
@@ -137,23 +166,36 @@ function App() {
     )
   }
 
+  let canUndo = true
+  if (past.length === 0) {
+    canUndo = false
+  }
+
   return (
     <main className="app">
       <h1>Chess but only IF statement is used</h1>
       <p className={statusClass}>{statusText}</p>
-      <div className="board-wrap">
-        <Board
-          board={board}
-          selected={selected}
-          targets={targets}
-          checkedKing={checkedKing}
-          onSquareClick={handleSquareClick}
-        />
-        {promotionPicker}
+      <div className="game">
+        <div className="board-wrap">
+          <Board
+            board={board}
+            selected={selected}
+            targets={targets}
+            checkedKing={checkedKing}
+            onSquareClick={handleSquareClick}
+          />
+          {promotionPicker}
+        </div>
+        <MoveList moves={moves} />
       </div>
-      <button className="new-game" onClick={newGame}>
-        New game
-      </button>
+      <div className="buttons">
+        <button className="undo" onClick={undo} disabled={!canUndo}>
+          Undo
+        </button>
+        <button className="new-game" onClick={newGame}>
+          New game
+        </button>
+      </div>
     </main>
   )
 }
