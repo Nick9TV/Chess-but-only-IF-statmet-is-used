@@ -17,6 +17,9 @@ When something needs repeating, recursion and an `if` for the stop condition do 
 The rule is enforced by ESLint (see `eslint.config.js`). Run `npm run lint` and it will
 complain loudly about anything that isn't an `if`.
 
+The rule applies to the game itself (`src/`). The tests in `tests/` are allowed to use
+normal JavaScript, since they only check that the if-only code works.
+
 ## Tech stack
 
 - [React](https://react.dev)
@@ -39,6 +42,7 @@ Then open the address Vite prints (usually http://localhost:5173).
 | `npm run build`   | Build for production into `dist/`     |
 | `npm run preview` | Preview the production build locally  |
 | `npm run lint`    | Check that only `if` statements are used |
+| `npm test`        | Run the chess rules tests             |
 
 ## Status
 

@@ -12,12 +12,18 @@ function renderSquares(props, index, squares) {
     isSelected = true
   }
 
+  let isTarget = false
+  if (props.targets[index] === true) {
+    isTarget = true
+  }
+
   squares.push(
     <Square
       key={index}
       index={index}
       piece={props.board[index]}
       isSelected={isSelected}
+      isTarget={isTarget}
       onClick={() => props.onSquareClick(index)}
     />,
   )

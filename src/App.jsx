@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Board from './components/Board.jsx'
 import { colorOf, initialBoard, movePiece, otherColor } from './logic/board.js'
+import { canMove, moveTargets } from './logic/moves.js'
 
 function App() {
   const [board, setBoard] = useState(initialBoard)
@@ -30,10 +31,20 @@ function App() {
       return
     }
 
-    // Otherwise move there (no chess rules yet, that comes next).
+    // Illegal move for this piece: drop the selection.
+    if (!canMove(board, selected, index)) {
+      setSelected(-1)
+      return
+    }
+
     setBoard(movePiece(board, selected, index))
     setTurn(otherColor(turn))
     setSelected(-1)
+  }
+
+  let targets = {}
+  if (selected !== -1) {
+    targets = moveTargets(board, selected, 0, {})
   }
 
   let turnText = 'Black to move'
@@ -45,7 +56,7 @@ function App() {
     <main className="app">
       <h1>Chess but only IF statement is used</h1>
       <p className="status">{turnText}</p>
-      <Board board={board} selected={selected} onSquareClick={handleSquareClick} />
+      <Board board={board} selected={selected} targets={targets} onSquareClick={handleSquareClick} />
     </main>
   )
 }

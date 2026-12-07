@@ -93,3 +93,20 @@ h1 {
   box-shadow: inset 0 0 0 4px #f6f669;
   background-color: #cdd26a;
 }
+
+.move-dot {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.capture-ring {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 5px solid rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
