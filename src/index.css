@@ -21,8 +21,13 @@ body {
 
 h1 {
   font-size: 1.6rem;
-  margin: 0 0 20px;
+  margin: 0 0 8px;
   text-align: center;
+}
+
+.status {
+  margin: 0 0 16px;
+  font-size: 1.1rem;
 }
 
 .board {
@@ -39,6 +44,7 @@ h1 {
   align-items: center;
   justify-content: center;
   user-select: none;
+  cursor: pointer;
 }
 
 .square.light {
@@ -81,4 +87,9 @@ h1 {
 .coord.file {
   bottom: 1px;
   right: 3px;
+}
+
+.square.selected {
+  box-shadow: inset 0 0 0 4px #f6f669;
+  background-color: #cdd26a;
 }

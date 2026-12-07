@@ -1,12 +1,15 @@
 import { colOf, fileLetter, isLightSquare, pieceSymbol, rankNumber, rowOf } from '../logic/board.js'
 
-function Square({ index, piece }) {
+function Square({ index, piece, isSelected, onClick }) {
   const row = rowOf(index)
   const col = colOf(index)
 
   let className = 'square dark'
   if (isLightSquare(index)) {
     className = 'square light'
+  }
+  if (isSelected) {
+    className = className + ' selected'
   }
 
   let pieceClass = 'piece'
@@ -29,7 +32,7 @@ function Square({ index, piece }) {
   }
 
   return (
-    <div className={className}>
+    <div className={className} onClick={onClick}>
       {rankLabel}
       {fileLabel}
       <span className={pieceClass}>{pieceSymbol(piece)}</span>

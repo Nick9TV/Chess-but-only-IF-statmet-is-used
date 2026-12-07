@@ -64,3 +64,25 @@ export function fileLetter(col) {
 export function rankNumber(row) {
   return String(8 - row)
 }
+
+export function colorOf(piece) {
+  if (piece === '') {
+    return ''
+  }
+  return piece[0]
+}
+
+export function otherColor(color) {
+  if (color === 'w') {
+    return 'b'
+  }
+  return 'w'
+}
+
+// Returns a NEW board with the piece moved (no rules checked yet).
+export function movePiece(board, from, to) {
+  const next = board.slice()
+  next[to] = next[from]
+  next[from] = ''
+  return next
+}
