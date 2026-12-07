@@ -82,8 +82,8 @@ test('no moves = no answer', () => {
 })
 
 test('code preview for bot moves', () => {
-  assert.equal(describeBotMove('bot500', { reason: 'random' }).title, 'Staś (500) gra losowy ruch')
-  assert.equal(describeBotMove('bot1500', { reason: 'search', depth: 3, score: 20 }).title, 'Ola (1500) sprawdza 3 posunięcia naprzód')
-  assert.equal(describeBotMove('bot2000', { reason: 'search', depth: 5, score: 20 }).title, 'Zenon (2000) sprawdza 5 posunięć naprzód')
+  assert.equal(describeBotMove('bot500', { reason: 'random' }).title, 'Bot 500 gra losowy ruch')
+  assert.equal(describeBotMove('bot1500', { reason: 'search', depth: 3, score: 20 }).title, 'Bot 1500 sprawdza 3 posunięcia naprzód')
+  assert.equal(describeBotMove('bot2000', { reason: 'search', depth: 5, score: 20 }).title, 'Bot 2000 sprawdza 5 posunięć naprzód')
   assert.equal(describeBotMove('bot2000', { reason: 'search', depth: 2, score: 99999 }).snippet, 'botMate')
 })

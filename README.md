@@ -78,7 +78,7 @@ Opened on its own (not in a frame), the game sends nothing.
 
 - `src/codeSnippets.js` holds the code fragments, copied word for word from `src/logic/` and `src/bot/`.
 - `src/demo/codeEvents.js` decides which fragment and line explain each move
-  (bot moves too: "Zenon (2000) sprawdza 5 posunięć naprzód", "Staś (500) gra losowy ruch").
+  (bot moves too: "Bot 2000 sprawdza 5 posunięć naprzód", "Bot 500 gra losowy ruch").
 - `npm test` fails if a fragment no longer matches the real code, so after changing the
   game logic, update `src/codeSnippets.js` too.
 
@@ -90,19 +90,20 @@ Opened on its own (not in a frame), the game sends nothing.
 - Possible moves shown as dots when you select a piece
 - Move history in standard chess notation (`e4`, `Nf3`, `O-O`, `exd6`, `Qh4#`)
 - Undo and New game buttons
-- A New game screen: pick one of three bots or a friend on the same screen, and your colour
-- Player bars with avatars above and below the board, and a result box with Rematch
+- A simple New game menu: Bot (then Easy / Medium / Hard) or Friend on the same screen
+- Player bars above and below the board, and a result box with Rematch
 
 ## Bots
 
-| Bot          | How it plays |
-| ------------ | ------------ |
-| Staś (500)   | A kid who just learned the rules. Looks one move ahead with a lot of random "noise", and almost half the time just plays any legal move. Hangs pieces like a beginner. |
-| Ola (1500)   | A club player. Looks 3 half-moves ahead (her move, yours, hers) and finishes all captures before judging a position, with a little noise. |
-| Zenon (2000) | An old master. Thinks up to 2.5 s, looking deeper and deeper (usually 5–6 half-moves), finishes all captures, almost no noise. |
+| Difficulty      | How it plays |
+| --------------- | ------------ |
+| Easy (Bot 500)  | Looks one move ahead with a lot of random "noise", and almost half the time just plays any legal move. Hangs pieces like a beginner. |
+| Medium (Bot 1500) | Looks 3 half-moves ahead (its move, yours, its move) and finishes all captures before judging a position, with a little noise. |
+| Hard (Bot 2000) | Thinks up to 2.5 s, looking deeper and deeper (usually 5–6 half-moves), finishes all captures, almost no noise. |
 
-The numbers are rough club-player strengths, not official ratings. The avatars are
-simple SVG drawings in `src/components/Avatar.jsx`.
+You play White against the bots.
+
+The numbers are rough club-player strengths, not official ratings.
 
 The bot engine lives in `src/bot/` and follows the same rule as the rest of the game:
 only `if` statements and recursion. It has its own fast move generator (checked with the
@@ -114,5 +115,5 @@ Not included: draw by threefold repetition, the 50-move rule and insufficient ma
 
 ## Stats
 
-- `if` statements in the game: **431**
+- `if` statements in the game: **419**
 - loops, `switch`es and ternaries: **0**

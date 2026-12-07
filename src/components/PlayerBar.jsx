@@ -1,22 +1,19 @@
-import Avatar from './Avatar.jsx'
-
 // A strip above or below the board: who plays there, and whether it's their turn.
-function PlayerBar({ who, name, rating, active, note }) {
+function PlayerBar({ color, name, active, note }) {
   let className = 'player-bar'
   if (active) {
     className = 'player-bar active'
   }
 
-  let ratingTag = null
-  if (rating !== '') {
-    ratingTag = <span className="player-rating">{rating}</span>
+  let dotClass = 'player-color white'
+  if (color === 'b') {
+    dotClass = 'player-color black'
   }
 
   return (
     <div className={className}>
-      <Avatar who={who} label="" />
+      <span className={dotClass} aria-hidden="true" />
       <span className="player-name">{name}</span>
-      {ratingTag}
       <span className="player-note">{note}</span>
     </div>
   )

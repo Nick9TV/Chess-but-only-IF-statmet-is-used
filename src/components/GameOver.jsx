@@ -1,7 +1,5 @@
-import Avatar from './Avatar.jsx'
-
 // Shown over the board when the game ends.
-function GameOver({ who, title, subtitle, onRematch, onNewGame, onClose }) {
+function GameOver({ title, subtitle, onRematch, onNewGame, onClose }) {
   return (
     <div className="result-overlay">
       <div className="result-box" role="dialog" aria-labelledby="result-title">
@@ -10,7 +8,6 @@ function GameOver({ who, title, subtitle, onRematch, onNewGame, onClose }) {
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
         </button>
-        <Avatar who={who} label="" />
         <p id="result-title" className="result-title">
           {title}
         </p>

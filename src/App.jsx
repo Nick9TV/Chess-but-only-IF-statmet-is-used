@@ -53,8 +53,9 @@ function App() {
   const [moves, setMoves] = useState([])
   const [lastMoves, setLastMoves] = useState([])
   // 'human' (two players on one screen) or one of the bots: 'bot500', 'bot1500', 'bot2000'.
-  const [opponent, setOpponent] = useState('bot500')
-  const [playerColor, setPlayerColor] = useState('w')
+  const [opponent, setOpponent] = useState('human')
+  // You always play White against a bot (the board code also supports Black).
+  const playerColor = 'w'
   // The result box can be closed to look at the final position.
   const [resultClosedFor, setResultClosedFor] = useState(null)
 
@@ -259,10 +260,9 @@ function App() {
     setResultClosedFor(null)
   }
 
-  // From the start screen: play this opponent with this colour.
-  function startGame(newOpponent, newColor) {
+  // From the start screen: 'human' or one of the bots.
+  function startGame(newOpponent) {
     setOpponent(newOpponent)
-    setPlayerColor(newColor)
     resetBoard()
     setScreen('game')
   }
@@ -281,7 +281,7 @@ function App() {
   if (screen === 'start') {
     return (
       <main className="app">
-        <StartScreen initialOpponent={opponent} initialColor={playerColor} onStart={startGame} />
+        <StartScreen onStart={startGame} />
       </main>
     )
   }
@@ -318,11 +318,11 @@ function App() {
 
   // ---------- the two player bars ----------
 
-  let top = { who: 'black', name: 'Black', rating: '' }
-  let bottom = { who: 'white', name: 'White', rating: '' }
+  let topName = 'Black'
+  let bottomName = 'White'
   if (playingBot) {
-    top = { who: opponent, name: LEVELS[opponent].person, rating: String(LEVELS[opponent].rating) }
-    bottom = { who: 'you', name: 'You', rating: '' }
+    topName = LEVELS[opponent].name
+    bottomName = 'You'
   }
 
   // The note next to the player whose turn it is.
@@ -359,10 +359,6 @@ function App() {
 
   let resultTitle = ''
   let resultSubtitle = ''
-  let resultWho = 'human'
-  if (playingBot) {
-    resultWho = opponent
-  }
   if (status === 'checkmate') {
     resultTitle = colorName(otherColor(turn)) + ' wins'
     resultSubtitle = 'by checkmate'
@@ -370,7 +366,7 @@ function App() {
       resultTitle = 'You won!'
       resultSubtitle = 'You checkmated ' + LEVELS[opponent].name
       if (turn === playerColor) {
-        resultTitle = LEVELS[opponent].person + ' wins'
+        resultTitle = LEVELS[opponent].name + ' wins'
         resultSubtitle = 'by checkmate'
       }
     }
@@ -385,7 +381,6 @@ function App() {
     if (resultClosedFor !== position) {
       resultBox = (
         <GameOver
-          who={resultWho}
           title={resultTitle}
           subtitle={resultSubtitle}
           onRematch={rematch}
@@ -427,7 +422,7 @@ function App() {
       </p>
       <div className="game">
         <div className="board-column">
-          <PlayerBar who={top.who} name={top.name} rating={top.rating} active={topActive} note={topNote} />
+          <PlayerBar color={topColor} name={topName} active={topActive} note={topNote} />
           <div className="board-wrap">
             <Board
               board={board}
@@ -441,13 +436,7 @@ function App() {
             {promotionPicker}
             {resultBox}
           </div>
-          <PlayerBar
-            who={bottom.who}
-            name={bottom.name}
-            rating={bottom.rating}
-            active={bottomActive}
-            note={bottomNote}
-          />
+          <PlayerBar color={bottomColor} name={bottomName} active={bottomActive} note={bottomNote} />
         </div>
         <div className="side">
           <MoveList moves={moves} />
