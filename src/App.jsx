@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import Board from './components/Board.jsx'
-import GameSettings from './components/GameSettings.jsx'
+import GameOver from './components/GameOver.jsx'
 import MoveList from './components/MoveList.jsx'
+import PlayerBar from './components/PlayerBar.jsx'
 import PromotionPicker from './components/PromotionPicker.jsx'
+import StartScreen from './components/StartScreen.jsx'
 import { colorOf, otherColor } from './logic/board.js'
 import {
   findKing,
@@ -39,6 +41,8 @@ function startBotWorker() {
 }
 
 function App() {
+  // 'start' = choosing an opponent, 'game' = playing.
+  const [screen, setScreen] = useState('start')
   const [position, setPosition] = useState(initialPosition)
   const [selected, setSelected] = useState(-1)
   // When a pawn reaches the last rank we wait here for the player to pick a piece.
@@ -49,8 +53,10 @@ function App() {
   const [moves, setMoves] = useState([])
   const [lastMoves, setLastMoves] = useState([])
   // 'human' (two players on one screen) or one of the bots: 'bot500', 'bot1500', 'bot2000'.
-  const [opponent, setOpponent] = useState('human')
+  const [opponent, setOpponent] = useState('bot500')
   const [playerColor, setPlayerColor] = useState('w')
+  // The result box can be closed to look at the final position.
+  const [resultClosedFor, setResultClosedFor] = useState(null)
 
   const worker = useRef(null)
   const botRequest = useRef({ id: 0, startedAt: 0 })
@@ -74,6 +80,9 @@ function App() {
   }
 
   let botTurn = false
+  if (screen !== 'game') {
+    playingBot = false
+  }
   if (playingBot) {
     if (turn !== playerColor) {
       if (!gameOver) {
@@ -239,7 +248,7 @@ function App() {
     setPendingPromotion(null)
   }
 
-  function startNewGame() {
+  function resetBoard() {
     cancelBot()
     setPosition(initialPosition())
     setSelected(-1)
@@ -247,19 +256,35 @@ function App() {
     setPast([])
     setMoves([])
     setLastMoves([])
+    setResultClosedFor(null)
   }
 
-  function chooseOpponent(value) {
-    setOpponent(value)
-    startNewGame()
+  // From the start screen: play this opponent with this colour.
+  function startGame(newOpponent, newColor) {
+    setOpponent(newOpponent)
+    setPlayerColor(newColor)
+    resetBoard()
+    setScreen('game')
   }
 
-  function chooseColor(value) {
-    setPlayerColor(value)
-    startNewGame()
+  function rematch() {
+    resetBoard()
+  }
+
+  function backToStart() {
+    resetBoard()
+    setScreen('start')
   }
 
   // ---------- what to show ----------
+
+  if (screen === 'start') {
+    return (
+      <main className="app">
+        <StartScreen initialOpponent={opponent} initialColor={playerColor} onStart={startGame} />
+      </main>
+    )
+  }
 
   let targets = {}
   if (selected !== -1) {
@@ -280,37 +305,107 @@ function App() {
     lastMove = lastMoves[lastMoves.length - 1]
   }
 
-  // Black at the bottom when you play Black against a bot.
-  let flipped = false
+  // Your colour sits at the bottom (Black at the bottom when you play Black against a bot).
+  let bottomColor = 'w'
   if (playingBot) {
-    if (playerColor === 'b') {
-      flipped = true
+    bottomColor = playerColor
+  }
+  let flipped = false
+  if (bottomColor === 'b') {
+    flipped = true
+  }
+  const topColor = otherColor(bottomColor)
+
+  // ---------- the two player bars ----------
+
+  let top = { who: 'black', name: 'Black', rating: '' }
+  let bottom = { who: 'white', name: 'White', rating: '' }
+  if (playingBot) {
+    top = { who: opponent, name: LEVELS[opponent].person, rating: String(LEVELS[opponent].rating) }
+    bottom = { who: 'you', name: 'You', rating: '' }
+  }
+
+  // The note next to the player whose turn it is.
+  let turnNote = 'to move'
+  if (playingBot) {
+    turnNote = 'Your move'
+  }
+  if (botTurn) {
+    turnNote = 'thinking…'
+  }
+  if (status === 'check') {
+    turnNote = 'Check!'
+    if (botTurn) {
+      turnNote = 'Check! thinking…'
     }
   }
 
-  let statusText = colorName(turn) + ' to move'
-  if (botTurn) {
-    statusText = LEVELS[opponent].name + ' is thinking…'
+  let topActive = false
+  let topNote = ''
+  let bottomActive = false
+  let bottomNote = ''
+  if (!gameOver) {
+    if (turn === topColor) {
+      topActive = true
+      topNote = turnNote
+    }
+    if (turn === bottomColor) {
+      bottomActive = true
+      bottomNote = turnNote
+    }
   }
-  if (status === 'check') {
-    statusText = statusText + ' Check!'
+
+  // ---------- the result ----------
+
+  let resultTitle = ''
+  let resultSubtitle = ''
+  let resultWho = 'human'
+  if (playingBot) {
+    resultWho = opponent
   }
   if (status === 'checkmate') {
-    statusText = 'Checkmate! ' + colorName(otherColor(turn)) + ' wins'
+    resultTitle = colorName(otherColor(turn)) + ' wins'
+    resultSubtitle = 'by checkmate'
     if (playingBot) {
-      statusText = 'Checkmate! You win'
+      resultTitle = 'You won!'
+      resultSubtitle = 'You checkmated ' + LEVELS[opponent].name
       if (turn === playerColor) {
-        statusText = 'Checkmate! ' + LEVELS[opponent].name + ' wins'
+        resultTitle = LEVELS[opponent].person + ' wins'
+        resultSubtitle = 'by checkmate'
       }
     }
   }
   if (status === 'stalemate') {
-    statusText = 'Stalemate — draw'
+    resultTitle = 'Draw'
+    resultSubtitle = 'by stalemate'
   }
 
-  let statusClass = 'status'
+  let resultBox = null
   if (gameOver) {
-    statusClass = 'status game-over'
+    if (resultClosedFor !== position) {
+      resultBox = (
+        <GameOver
+          who={resultWho}
+          title={resultTitle}
+          subtitle={resultSubtitle}
+          onRematch={rematch}
+          onNewGame={backToStart}
+          onClose={() => setResultClosedFor(position)}
+        />
+      )
+    }
+  }
+
+  // Read out loud by screen readers when it changes.
+  let statusText = colorName(turn) + ' to move'
+  if (botTurn) {
+    statusText = LEVELS[opponent].name + ' is thinking'
+  }
+  if (status === 'check') {
+    statusText = statusText + ', check'
+  }
+  if (gameOver) {
+    statusText = resultTitle + ', ' + resultSubtitle
   }
 
   let promotionPicker = null
@@ -327,36 +422,44 @@ function App() {
 
   return (
     <main className="app">
-      <h1>Chess but only IF statement is used</h1>
-      <GameSettings
-        opponent={opponent}
-        playerColor={playerColor}
-        onOpponentChange={chooseOpponent}
-        onColorChange={chooseColor}
-      />
-      <p className={statusClass}>{statusText}</p>
+      <p className="visually-hidden" aria-live="polite">
+        {statusText}
+      </p>
       <div className="game">
-        <div className="board-wrap">
-          <Board
-            board={board}
-            selected={selected}
-            targets={targets}
-            checkedKing={checkedKing}
-            lastMove={lastMove}
-            flipped={flipped}
-            onSquareClick={handleSquareClick}
+        <div className="board-column">
+          <PlayerBar who={top.who} name={top.name} rating={top.rating} active={topActive} note={topNote} />
+          <div className="board-wrap">
+            <Board
+              board={board}
+              selected={selected}
+              targets={targets}
+              checkedKing={checkedKing}
+              lastMove={lastMove}
+              flipped={flipped}
+              onSquareClick={handleSquareClick}
+            />
+            {promotionPicker}
+            {resultBox}
+          </div>
+          <PlayerBar
+            who={bottom.who}
+            name={bottom.name}
+            rating={bottom.rating}
+            active={bottomActive}
+            note={bottomNote}
           />
-          {promotionPicker}
         </div>
-        <MoveList moves={moves} />
-      </div>
-      <div className="buttons">
-        <button className="undo" onClick={undo} disabled={!canUndo}>
-          Undo
-        </button>
-        <button className="new-game" onClick={startNewGame}>
-          New game
-        </button>
+        <div className="side">
+          <MoveList moves={moves} />
+          <div className="buttons">
+            <button className="secondary" onClick={undo} disabled={!canUndo}>
+              Undo
+            </button>
+            <button className="secondary" onClick={backToStart}>
+              New game
+            </button>
+          </div>
+        </div>
       </div>
     </main>
   )
