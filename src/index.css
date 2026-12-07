@@ -134,3 +134,48 @@ h1 {
 .new-game:hover {
   background: #95c95f;
 }
+
+.board-wrap {
+  position: relative;
+}
+
+.promotion-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.promotion-box {
+  background: #3a3733;
+  padding: 16px 20px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.promotion-box p {
+  margin: 0 0 10px;
+}
+
+.promotion-choices {
+  display: flex;
+  gap: 8px;
+}
+
+.promotion-choices button {
+  width: var(--square);
+  height: var(--square);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: var(--light);
+  cursor: pointer;
+}
+
+.promotion-choices button:hover {
+  background: #f6f669;
+}

@@ -1,7 +1,16 @@
 import { useState } from 'react'
 import Board from './components/Board.jsx'
-import { colorOf, initialBoard, movePiece, otherColor } from './logic/board.js'
-import { findKing, gameStatus, isLegalMove, legalTargets } from './logic/rules.js'
+import PromotionPicker from './components/PromotionPicker.jsx'
+import { colorOf, otherColor } from './logic/board.js'
+import {
+  findKing,
+  gameStatus,
+  initialPosition,
+  isLegalMove,
+  isPromotion,
+  legalTargets,
+  makeMove,
+} from './logic/rules.js'
 
 function colorName(color) {
   if (color === 'w') {
@@ -11,11 +20,14 @@ function colorName(color) {
 }
 
 function App() {
-  const [board, setBoard] = useState(initialBoard)
-  const [turn, setTurn] = useState('w')
+  const [position, setPosition] = useState(initialPosition)
   const [selected, setSelected] = useState(-1)
+  // When a pawn reaches the last rank we wait here for the player to pick a piece.
+  const [pendingPromotion, setPendingPromotion] = useState(null)
 
-  const status = gameStatus(board, turn)
+  const board = position.board
+  const turn = position.turn
+  const status = gameStatus(position)
 
   let gameOver = false
   if (status === 'checkmate') {
@@ -27,6 +39,9 @@ function App() {
 
   function handleSquareClick(index) {
     if (gameOver) {
+      return
+    }
+    if (pendingPromotion !== null) {
       return
     }
 
@@ -53,25 +68,41 @@ function App() {
     }
 
     // Illegal move (including leaving your king in check): drop the selection.
-    if (!isLegalMove(board, selected, index)) {
+    if (!isLegalMove(position, selected, index)) {
       setSelected(-1)
       return
     }
 
-    setBoard(movePiece(board, selected, index))
-    setTurn(otherColor(turn))
+    // Pawn reached the last rank: ask which piece it becomes.
+    if (isPromotion(position, selected, index)) {
+      setPendingPromotion({ from: selected, to: index })
+      return
+    }
+
+    setPosition(makeMove(position, selected, index, 'Q'))
+    setSelected(-1)
+  }
+
+  function choosePromotion(pieceType) {
+    setPosition(makeMove(position, pendingPromotion.from, pendingPromotion.to, pieceType))
+    setPendingPromotion(null)
+    setSelected(-1)
+  }
+
+  function cancelPromotion() {
+    setPendingPromotion(null)
     setSelected(-1)
   }
 
   function newGame() {
-    setBoard(initialBoard())
-    setTurn('w')
+    setPosition(initialPosition())
     setSelected(-1)
+    setPendingPromotion(null)
   }
 
   let targets = {}
   if (selected !== -1) {
-    targets = legalTargets(board, selected, 0, {})
+    targets = legalTargets(position, selected, 0, {})
   }
 
   // Red glow on the king when it is in check (or mated).
@@ -99,17 +130,27 @@ function App() {
     statusClass = 'status game-over'
   }
 
+  let promotionPicker = null
+  if (pendingPromotion !== null) {
+    promotionPicker = (
+      <PromotionPicker color={turn} onChoose={choosePromotion} onCancel={cancelPromotion} />
+    )
+  }
+
   return (
     <main className="app">
       <h1>Chess but only IF statement is used</h1>
       <p className={statusClass}>{statusText}</p>
-      <Board
-        board={board}
-        selected={selected}
-        targets={targets}
-        checkedKing={checkedKing}
-        onSquareClick={handleSquareClick}
-      />
+      <div className="board-wrap">
+        <Board
+          board={board}
+          selected={selected}
+          targets={targets}
+          checkedKing={checkedKing}
+          onSquareClick={handleSquareClick}
+        />
+        {promotionPicker}
+      </div>
       <button className="new-game" onClick={newGame}>
         New game
       </button>
