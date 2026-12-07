@@ -14,6 +14,9 @@ The only control flow allowed is `if` / `else`. That means:
 
 When something needs repeating, recursion and an `if` for the stop condition do the job.
 
+The rule is enforced by ESLint (see `eslint.config.js`). Run `npm run lint` and it will
+complain loudly about anything that isn't an `if`.
+
 ## Tech stack
 
 - [React](https://react.dev)
@@ -35,6 +38,7 @@ Then open the address Vite prints (usually http://localhost:5173).
 | `npm run dev`     | Start the dev server                  |
 | `npm run build`   | Build for production into `dist/`     |
 | `npm run preview` | Preview the production build locally  |
+| `npm run lint`    | Check that only `if` statements are used |
 
 ## Status
 
