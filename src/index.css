@@ -1,40 +1,101 @@
+/* Chess piece glyphs come from a tiny font that ships with the game (no CDN, no Google Fonts),
+   so the pieces look the same on every device. */
+@font-face {
+  font-family: 'ChessPieces';
+  src: url('./assets/chess-pieces.woff2') format('woff2');
+  font-display: block;
+}
+
 :root {
   --light: #f0d9b5;
   --dark: #b58863;
-  --square: min(10vw, 64px);
+  --bg: #302e2b;
+  --gap: 6px;
+  --pad: 8px;
+  --border: 4px;
+  /* The board is as big as the frame allows. Portrait / narrow frames: board on top,
+     a one-line move strip under it. The numbers are the heights of the title, status,
+     move strip and buttons. */
+  --board: max(160px, min(100vw - 2 * var(--pad) - 2 * var(--border), 100vh - 178px));
+  --square: calc(var(--board) / 8);
+}
+
+/* Wide frames: move list goes next to the board, so the board can use the full height. */
+@media (min-aspect-ratio: 5/4) and (min-width: 520px) {
+  :root {
+    --side: clamp(140px, 24vw, 230px);
+    --board: max(160px, min(100vh - 132px, 100vw - var(--side) - 3 * var(--pad) - 2 * var(--border) - 12px));
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
 }
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: system-ui, sans-serif;
-  background: #302e2b;
+  min-width: 320px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
   color: #eee;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .app {
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 12px;
+  justify-content: center;
+  gap: var(--gap);
+  padding: var(--pad);
 }
 
 h1 {
-  font-size: 1.6rem;
-  margin: 0 0 8px;
+  font-size: clamp(0.95rem, 3.6vw, 1.4rem);
+  line-height: 1.2;
+  margin: 0;
   text-align: center;
 }
 
 .status {
-  margin: 0 0 16px;
-  font-size: 1.1rem;
+  margin: 0;
+  min-height: 1.3em;
+  font-size: clamp(0.85rem, 3vw, 1.05rem);
+}
+
+.status.game-over {
+  font-weight: bold;
+  color: #ffd75e;
+}
+
+/* ---------- board ---------- */
+
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  width: 100%;
+}
+
+.board-wrap {
+  position: relative;
 }
 
 .board {
   display: grid;
   grid-template-columns: repeat(8, var(--square));
   grid-template-rows: repeat(8, var(--square));
-  border: 4px solid #4a3c2c;
+  border: var(--border) solid #4a3c2c;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
@@ -45,6 +106,7 @@ h1 {
   justify-content: center;
   user-select: none;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .square.light {
@@ -58,14 +120,16 @@ h1 {
 }
 
 .piece {
-  font-size: calc(var(--square) * 0.75);
+  font-family: 'ChessPieces', 'DejaVu Sans', sans-serif;
+  font-size: calc(var(--square) * 0.78);
   line-height: 1;
   font-variant-emoji: text;
+  pointer-events: none;
 }
 
 .piece.white {
   color: #fff;
-  -webkit-text-stroke: 1px #222;
+  -webkit-text-stroke: max(0.6px, calc(var(--square) * 0.015)) #222;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
@@ -75,8 +139,10 @@ h1 {
 
 .coord {
   position: absolute;
-  font-size: 0.7rem;
+  font-size: max(8px, calc(var(--square) * 0.2));
   font-weight: bold;
+  line-height: 1;
+  pointer-events: none;
 }
 
 .coord.rank {
@@ -85,12 +151,12 @@ h1 {
 }
 
 .coord.file {
-  bottom: 1px;
+  bottom: 2px;
   right: 3px;
 }
 
 .square.selected {
-  box-shadow: inset 0 0 0 4px #f6f669;
+  box-shadow: inset 0 0 0 max(2px, calc(var(--square) * 0.06)) #f6f669;
   background-color: #cdd26a;
 }
 
@@ -107,7 +173,7 @@ h1 {
   position: absolute;
   inset: 4%;
   border-radius: 50%;
-  border: 5px solid rgba(0, 0, 0, 0.25);
+  border: max(2px, calc(var(--square) * 0.08)) solid rgba(0, 0, 0, 0.25);
   pointer-events: none;
 }
 
@@ -115,26 +181,111 @@ h1 {
   background-image: radial-gradient(circle, #ff3b3b 0%, rgba(231, 0, 0, 0.6) 45%, transparent 75%);
 }
 
-.status.game-over {
-  font-weight: bold;
-  color: #ffd75e;
+/* ---------- move history ---------- */
+
+/* Narrow frames: one scrolling line under the board. */
+.history {
+  width: calc(var(--board) + 2 * var(--border));
+  height: 30px;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #262421;
+  border-radius: 6px;
+  padding: 0 10px;
+  white-space: nowrap;
+  scrollbar-width: thin;
 }
+
+.history h2 {
+  display: none;
+}
+
+.no-moves {
+  margin: 0;
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.move-list {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.move-list li {
+  display: flex;
+  gap: 6px;
+}
+
+.move-number {
+  color: #888;
+}
+
+/* Wide frames: a column next to the board. */
+@media (min-aspect-ratio: 5/4) and (min-width: 520px) {
+  .game {
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .history {
+    width: var(--side);
+    height: auto;
+    max-height: calc(var(--board) + 2 * var(--border));
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 10px 12px;
+    white-space: normal;
+    border-radius: 8px;
+  }
+
+  .history h2 {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 1rem;
+    color: #bbb;
+  }
+
+  .move-list {
+    display: block;
+    font-size: 0.9rem;
+  }
+
+  .move-list li {
+    display: grid;
+    grid-template-columns: 2.4em 1fr 1fr;
+    gap: 0;
+    padding: 2px 0;
+  }
+}
+
+/* ---------- buttons ---------- */
 
 .buttons {
   display: flex;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 10px;
 }
 
 .undo,
 .new-game {
-  padding: 10px 22px;
-  font-size: 1rem;
+  padding: 8px 18px;
+  font-size: 0.95rem;
+  font-family: inherit;
   border: none;
   border-radius: 6px;
   background: #81b64c;
   color: #fff;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .new-game:hover {
@@ -154,57 +305,7 @@ h1 {
   cursor: default;
 }
 
-.game {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  justify-content: center;
-  align-items: flex-start;
-}
-
-.history {
-  width: 200px;
-  max-height: calc(var(--square) * 8);
-  overflow-y: auto;
-  background: #262421;
-  border-radius: 8px;
-  padding: 12px 14px;
-  text-align: left;
-}
-
-.history h2 {
-  margin: 0 0 8px;
-  font-size: 1rem;
-  color: #bbb;
-}
-
-.no-moves {
-  margin: 0;
-  color: #888;
-  font-size: 0.9rem;
-}
-
-.move-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 0.95rem;
-}
-
-.move-list li {
-  display: grid;
-  grid-template-columns: 2.5em 1fr 1fr;
-  padding: 2px 0;
-}
-
-.move-number {
-  color: #888;
-}
-
-.board-wrap {
-  position: relative;
-}
+/* ---------- promotion picker ---------- */
 
 .promotion-overlay {
   position: absolute;
@@ -217,26 +318,28 @@ h1 {
 
 .promotion-box {
   background: #3a3733;
-  padding: 16px 20px;
+  padding: 12px 14px;
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  text-align: center;
 }
 
 .promotion-box p {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
 }
 
 .promotion-choices {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 
 .promotion-choices button {
-  width: var(--square);
-  height: var(--square);
+  width: max(40px, var(--square));
+  height: max(40px, var(--square));
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
   border: none;
   border-radius: 6px;
   background: var(--light);

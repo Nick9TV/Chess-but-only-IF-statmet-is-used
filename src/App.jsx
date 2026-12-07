@@ -13,6 +13,8 @@ import {
   makeMove,
 } from './logic/rules.js'
 import { moveToText } from './logic/notation.js'
+import { describeAttempt, describePromotion, describeSelection, describeStatus } from './demo/codeEvents.js'
+import { sendCode } from './demo/sendCode.js'
 
 function colorName(color) {
   if (color === 'w') {
@@ -56,6 +58,7 @@ function App() {
     if (selected === -1) {
       if (clickedColor === turn) {
         setSelected(index)
+        sendCode(describeSelection(position, index))
       }
       return
     }
@@ -69,8 +72,12 @@ function App() {
     // Clicking another of your own pieces switches the selection.
     if (clickedColor === turn) {
       setSelected(index)
+      sendCode(describeSelection(position, index))
       return
     }
+
+    // Show the website which `if` decided about this move (allowed or not).
+    sendCode(describeAttempt(position, selected, index))
 
     // Illegal move (including leaving your king in check): drop the selection.
     if (!isLegalMove(position, selected, index)) {
@@ -94,9 +101,13 @@ function App() {
     const newMoves = moves.slice()
     newMoves.push(moveToText(position, from, to, promotion))
 
+    const next = makeMove(position, from, to, promotion)
+    sendCode(describePromotion(position, from, to, promotion))
+    sendCode(describeStatus(next))
+
     setPast(newPast)
     setMoves(newMoves)
-    setPosition(makeMove(position, from, to, promotion))
+    setPosition(next)
     setSelected(-1)
   }
 

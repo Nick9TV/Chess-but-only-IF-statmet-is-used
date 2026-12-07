@@ -81,7 +81,7 @@ export function isInCheck(board, color) {
 // Castling: king on its start square moves two squares towards a rook that hasn't moved.
 // Squares between must be empty, and the king may not be in check, pass through check
 // or land in check.
-function isCastling(position, from, to) {
+export function isCastling(position, from, to) {
   const board = position.board
   const piece = board[from]
   if (piece[1] !== 'K') {
@@ -158,7 +158,7 @@ function isCastling(position, from, to) {
 
 // En passant: a pawn captures diagonally onto the empty square an enemy pawn
 // just skipped over with its two-square move.
-function isEnPassant(position, from, to) {
+export function isEnPassant(position, from, to) {
   const piece = position.board[from]
   if (piece[1] !== 'P') {
     return false
@@ -255,27 +255,31 @@ export function makeMove(position, from, to, promotion) {
 
 // ---------- Legal moves ----------
 
+// Does the move follow the rules of the piece? (Normal moves, castling or en passant.)
+export function followsPieceRules(position, from, to) {
+  if (canMove(position.board, from, to)) {
+    return true
+  }
+  if (isCastling(position, from, to)) {
+    return true
+  }
+  if (isEnPassant(position, from, to)) {
+    return true
+  }
+  return false
+}
+
 // Legal = it's your piece, the move follows the rules, and your king is safe afterwards.
 export function isLegalMove(position, from, to) {
   const piece = position.board[from]
   if (colorOf(piece) !== position.turn) {
     return false
   }
-
-  let followsRules = false
-  if (canMove(position.board, from, to)) {
-    followsRules = true
-  }
-  if (isCastling(position, from, to)) {
-    followsRules = true
-  }
-  if (isEnPassant(position, from, to)) {
-    followsRules = true
-  }
-  if (!followsRules) {
+  if (!followsPieceRules(position, from, to)) {
     return false
   }
 
+  // Your own king may not be left in check.
   const after = makeMove(position, from, to, 'Q')
   if (isInCheck(after.board, position.turn)) {
     return false
