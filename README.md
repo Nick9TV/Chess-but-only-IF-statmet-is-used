@@ -52,8 +52,14 @@ Google Fonts. Copy the contents of `dist/` to any folder on your server, for exa
 `/demos/szachy/`, and embed it:
 
 ```html
-<iframe src="/demos/szachy/" style="width: 100%; height: 600px; border: 0"></iframe>
+<iframe src="/demos/szachy/?lang=pl" style="width: 100%; height: 600px; border: 0"></iframe>
 ```
+
+### Language
+
+Add `?lang=pl` or `?lang=en` to the address. Anything else (or nothing) means Polish.
+Every text of the game lives in one file, `src/i18n.js`, in both languages. Polish also
+gets Polish chess notation in the move list (S = skoczek, G = goniec, W = wieża, H = hetman).
 
 The game fills the whole frame and works from 320 px wide. In wide frames the move list
 sits next to the board, in narrow ones it is a single line under the board.
@@ -67,7 +73,8 @@ decision (checking a piece move, check, mate, castling, en passant, promotion...
 window.addEventListener('message', (event) => {
   const data = event.data
   if (data && data.source === 'mikotech-demo' && data.type === 'code') {
-    // data.title – short description in Polish, e.g. "Sprawdzam ruch skoczka"
+    // data.title – short description in both languages, whatever the game's language:
+    //              { pl: "Sprawdzam ruch skoczka", en: "Checking knight move" }
     // data.code  – the real code fragment that ran (3–15 lines)
     // data.line  – which line of `code` to highlight (counted from 0)
   }
@@ -115,5 +122,5 @@ Not included: draw by threefold repetition, the 50-move rule and insufficient ma
 
 ## Stats
 
-- `if` statements in the game: **419**
+- `if` statements in the game: **422**
 - loops, `switch`es and ternaries: **0**

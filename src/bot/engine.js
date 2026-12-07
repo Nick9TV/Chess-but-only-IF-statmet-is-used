@@ -12,15 +12,15 @@ const INFINITY = 1000000
 // random "noise" to their judgement, and how often a weak bot just plays anything.
 export const LEVELS = {
   bot500: {
-    name: 'Bot 500', label: 'Easy',
+    name: 'Bot 500', label: 'easy',
     randomMoveChance: 0.45, maxDepth: 1, captureDepth: 0, noise: 150, thinkMs: 500,
   },
   bot1500: {
-    name: 'Bot 1500', label: 'Medium',
+    name: 'Bot 1500', label: 'medium',
     randomMoveChance: 0, maxDepth: 3, captureDepth: 4, noise: 30, thinkMs: 1500,
   },
   bot2000: {
-    name: 'Bot 2000', label: 'Hard',
+    name: 'Bot 2000', label: 'hard',
     randomMoveChance: 0, maxDepth: 6, captureDepth: 8, noise: 4, thinkMs: 2500,
   },
 }

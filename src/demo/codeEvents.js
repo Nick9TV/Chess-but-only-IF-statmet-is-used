@@ -1,6 +1,7 @@
 // Decides WHICH piece of code explains what the game just did,
 // e.g. "the knight moved 2 rows and 1 column, so this `if` let it through".
 // Every function returns an event { title, snippet, line } (or null) for sendCode().
+// `title` is in both languages: { pl: 'Sprawdzam ruch skoczka', en: 'Checking knight move' }.
 
 import { colOf, rowOf } from '../logic/board.js'
 import { LEVELS, MATE } from '../bot/engine.js'
@@ -13,31 +14,13 @@ import {
   isLegalMove,
   isPromotion,
 } from '../logic/rules.js'
+import { bothLanguages, pieceWords } from '../i18n.js'
 
 function abs(x) {
   if (x < 0) {
     return -x
   }
   return x
-}
-
-// "ruch skoczka", "ruch wieży"... Polish needs the genitive form.
-function pieceGenitive(type) {
-  if (type === 'P') { return 'pionka' }
-  if (type === 'N') { return 'skoczka' }
-  if (type === 'B') { return 'gońca' }
-  if (type === 'R') { return 'wieży' }
-  if (type === 'Q') { return 'hetmana' }
-  if (type === 'K') { return 'króla' }
-  return 'figury'
-}
-
-function pieceNominative(type) {
-  if (type === 'Q') { return 'hetmana' }
-  if (type === 'R') { return 'wieżę' }
-  if (type === 'B') { return 'gońca' }
-  if (type === 'N') { return 'skoczka' }
-  return 'figurę'
 }
 
 function event(title, snippet, line) {
@@ -161,46 +144,51 @@ function pieceRule(board, from, to) {
   return event('', 'queen', 'likeBishop')
 }
 
+// Fills in the piece name ("skoczka" / "knight") in a title.
+function titleWithPiece(key, type, form) {
+  const words = pieceWords(type, form)
+  return bothLanguages(key, { pl: { piece: words.pl }, en: { piece: words.en } })
+}
+
 // A piece was picked up: the game now checks where it can go.
 export function describeSelection(position, square) {
   const type = position.board[square][1]
   const result = mainSnippet(type)
-  result.title = 'Sprawdzam ruchy ' + pieceGenitive(type)
+  result.title = titleWithPiece('checkingMoves', type, 'whose')
   return result
 }
 
 // The player tried to move `from` -> `to`. Explains why it is (or isn't) allowed.
 export function describeAttempt(position, from, to) {
   const type = position.board[from][1]
-  const name = pieceGenitive(type)
 
   if (!followsPieceRules(position, from, to)) {
     const rule = pieceRule(position.board, from, to)
     if (rule.title === 'blocked') {
-      rule.title = 'Droga ' + name + ' jest zablokowana'
+      rule.title = titleWithPiece('pathBlocked', type, 'whose')
       return rule
     }
-    rule.title = 'Niedozwolony ruch ' + name
+    rule.title = titleWithPiece('illegalMove', type, 'whose')
     return rule
   }
 
   if (!isLegalMove(position, from, to)) {
-    return event('Ten ruch zostawiłby króla w szachu', 'kingSafety', 'kingInCheck')
+    return event(bothLanguages('kingInCheck'), 'kingSafety', 'kingInCheck')
   }
 
   if (isCastling(position, from, to)) {
     if (colOf(to) === 6) {
-      return event('Roszada krótka', 'castlingShort', 'rights')
+      return event(bothLanguages('castleShort'), 'castlingShort', 'rights')
     }
-    return event('Roszada długa', 'castlingLong', 'rights')
+    return event(bothLanguages('castleLong'), 'castlingLong', 'rights')
   }
 
   if (isEnPassant(position, from, to)) {
-    return event('Bicie w przelocie', 'enPassant', 'rightSquare')
+    return event(bothLanguages('enPassant'), 'enPassant', 'rightSquare')
   }
 
   const rule = pieceRule(position.board, from, to)
-  rule.title = 'Sprawdzam ruch ' + name
+  rule.title = titleWithPiece('checkingMove', type, 'whose')
   return rule
 }
 
@@ -213,31 +201,32 @@ export function describePromotion(position, from, to, pieceType) {
   if (rowOf(to) === 7) {
     line = 'rank1'
   }
-  return event('Promocja pionka na ' + pieceNominative(pieceType), 'promotion', line)
+  return event(titleWithPiece('promotion', pieceType, 'into'), 'promotion', line)
 }
 
 // After a move: is it check, mate or stalemate for the player to move now?
 export function describeStatus(position) {
   const status = gameStatus(position)
   if (status === 'check') {
-    return event('Szach!', 'status', 'check')
+    return event(bothLanguages('check'), 'status', 'check')
   }
   if (status === 'checkmate') {
     // The player to move is mated, so the other side wins.
-    let winner = 'białe'
+    let winner = { pl: 'białe', en: 'White' }
     if (position.turn === 'w') {
-      winner = 'czarne'
+      winner = { pl: 'czarne', en: 'Black' }
     }
-    return event('Mat! Wygrywają ' + winner, 'status', 'checkmate')
+    const values = { pl: { color: winner.pl }, en: { color: winner.en } }
+    return event(bothLanguages('checkmate', values), 'status', 'checkmate')
   }
   if (status === 'stalemate') {
-    return event('Pat — remis', 'status', 'stalemate')
+    return event(bothLanguages('stalemate'), 'status', 'stalemate')
   }
   return null
 }
 
 // "1 posunięcie", "3 posunięcia", "5 posunięć": Polish plural, with ifs of course.
-function movesWord(count) {
+function polishMovesWord(count) {
   if (count === 1) {
     return 'posunięcie'
   }
@@ -256,14 +245,26 @@ function movesWord(count) {
   return 'posunięć'
 }
 
+function englishMovesWord(count) {
+  if (count === 1) {
+    return 'move'
+  }
+  return 'moves'
+}
+
 // The bot just chose `move` (from src/bot/engine.js chooseMove).
 export function describeBotMove(levelName, move) {
   const name = LEVELS[levelName].name
+  const byName = { pl: { name }, en: { name } }
   if (move.reason === 'random') {
-    return event(name + ' gra losowy ruch', 'botRandom', 'random')
+    return event(bothLanguages('botRandom', byName), 'botRandom', 'random')
   }
   if (move.score > MATE - 1000) {
-    return event(name + ' widzi mata!', 'botMate', 'mate')
+    return event(bothLanguages('botMate', byName), 'botMate', 'mate')
   }
-  return event(name + ' sprawdza ' + move.depth + ' ' + movesWord(move.depth) + ' naprzód', 'botSearch', 'cutoff')
+  const values = {
+    pl: { name, count: move.depth + ' ' + polishMovesWord(move.depth) },
+    en: { name, count: move.depth + ' ' + englishMovesWord(move.depth) },
+  }
+  return event(bothLanguages('botSearch', values), 'botSearch', 'cutoff')
 }

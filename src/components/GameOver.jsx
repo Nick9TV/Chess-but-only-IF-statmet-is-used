@@ -1,9 +1,11 @@
+import { t } from '../i18n.js'
+
 // Shown over the board when the game ends.
 function GameOver({ title, subtitle, onRematch, onNewGame, onClose }) {
   return (
     <div className="result-overlay">
       <div className="result-box" role="dialog" aria-labelledby="result-title">
-        <button type="button" className="result-close" aria-label="Show the board" onClick={onClose}>
+        <button type="button" className="result-close" aria-label={t('showBoard')} onClick={onClose}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
@@ -14,10 +16,10 @@ function GameOver({ title, subtitle, onRematch, onNewGame, onClose }) {
         <p className="result-subtitle">{subtitle}</p>
         <div className="result-buttons">
           <button type="button" className="play small" onClick={onRematch}>
-            Rematch
+            {t('rematch')}
           </button>
           <button type="button" className="secondary" onClick={onNewGame}>
-            New game
+            {t('newGame')}
           </button>
         </div>
       </div>

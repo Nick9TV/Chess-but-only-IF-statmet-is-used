@@ -25,15 +25,16 @@ import {
   describeStatus,
 } from './demo/codeEvents.js'
 import { sendCode } from './demo/sendCode.js'
+import { t } from './i18n.js'
 
 // A bot answers after at least this long, so its move doesn't appear out of nowhere.
 const MIN_BOT_DELAY_MS = 600
 
 function colorName(color) {
   if (color === 'w') {
-    return 'White'
+    return t('white')
   }
-  return 'Black'
+  return t('black')
 }
 
 function startBotWorker() {
@@ -318,25 +319,25 @@ function App() {
 
   // ---------- the two player bars ----------
 
-  let topName = 'Black'
-  let bottomName = 'White'
+  let topName = colorName(topColor)
+  let bottomName = colorName(bottomColor)
   if (playingBot) {
     topName = LEVELS[opponent].name
-    bottomName = 'You'
+    bottomName = t('you')
   }
 
   // The note next to the player whose turn it is.
-  let turnNote = 'to move'
+  let turnNote = t('toMove')
   if (playingBot) {
-    turnNote = 'Your move'
+    turnNote = t('yourMove')
   }
   if (botTurn) {
-    turnNote = 'thinking…'
+    turnNote = t('thinking')
   }
   if (status === 'check') {
-    turnNote = 'Check!'
+    turnNote = t('check')
     if (botTurn) {
-      turnNote = 'Check! thinking…'
+      turnNote = t('checkThinking')
     }
   }
 
@@ -360,20 +361,24 @@ function App() {
   let resultTitle = ''
   let resultSubtitle = ''
   if (status === 'checkmate') {
-    resultTitle = colorName(otherColor(turn)) + ' wins'
-    resultSubtitle = 'by checkmate'
+    // The player to move is mated, so the other side wins.
+    resultTitle = t('whiteWins')
+    if (turn === 'w') {
+      resultTitle = t('blackWins')
+    }
+    resultSubtitle = t('byCheckmate')
     if (playingBot) {
-      resultTitle = 'You won!'
-      resultSubtitle = 'You checkmated ' + LEVELS[opponent].name
+      resultTitle = t('youWon')
+      resultSubtitle = t('youMated', { name: LEVELS[opponent].name })
       if (turn === playerColor) {
-        resultTitle = LEVELS[opponent].name + ' wins'
-        resultSubtitle = 'by checkmate'
+        resultTitle = t('botWins', { name: LEVELS[opponent].name })
+        resultSubtitle = t('byCheckmate')
       }
     }
   }
   if (status === 'stalemate') {
-    resultTitle = 'Draw'
-    resultSubtitle = 'by stalemate'
+    resultTitle = t('draw')
+    resultSubtitle = t('byStalemate')
   }
 
   let resultBox = null
@@ -392,12 +397,12 @@ function App() {
   }
 
   // Read out loud by screen readers when it changes.
-  let statusText = colorName(turn) + ' to move'
+  let statusText = t('statusToMove', { color: colorName(turn) })
   if (botTurn) {
-    statusText = LEVELS[opponent].name + ' is thinking'
+    statusText = t('statusThinking', { name: LEVELS[opponent].name })
   }
   if (status === 'check') {
-    statusText = statusText + ', check'
+    statusText = statusText + t('statusCheck')
   }
   if (gameOver) {
     statusText = resultTitle + ', ' + resultSubtitle
@@ -442,10 +447,10 @@ function App() {
           <MoveList moves={moves} />
           <div className="buttons">
             <button className="secondary" onClick={undo} disabled={!canUndo}>
-              Undo
+              {t('undo')}
             </button>
             <button className="secondary" onClick={backToStart}>
-              New game
+              {t('newGame')}
             </button>
           </div>
         </div>

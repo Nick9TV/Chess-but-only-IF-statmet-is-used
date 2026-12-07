@@ -43,8 +43,12 @@ function play(moves) {
   return p
 }
 
+// `title` = the Polish title; the English one must be there too.
 function check(event, title, snippet, line) {
-  assert.equal(event.title, title)
+  assert.equal(event.title.pl, title)
+  assert.equal(typeof event.title.en, 'string')
+  assert.ok(event.title.en.length > 0)
+  assert.ok(!event.title.en.includes('{'), 'placeholder left in: ' + event.title.en)
   assert.equal(event.snippet, snippet)
   assert.equal(event.line, line)
   assert.ok(SNIPPETS[event.snippet].lines[event.line] !== undefined, 'line name exists')
@@ -84,4 +88,18 @@ test('castling, en passant, promotion, mate', () => {
 
   check(describeStatus(play(['f2-f3', 'e7-e5', 'g2-g4', 'd8-h4'])), 'Mat! Wygrywają czarne', 'status', 'checkmate')
   assert.equal(describeStatus(initialPosition()), null)
+})
+
+test('code titles in English', () => {
+  const p = initialPosition()
+  assert.equal(describeSelection(p, sq('g1')).title.en, 'Checking knight moves')
+  assert.equal(describeAttempt(p, sq('g1'), sq('f3')).title.en, 'Checking knight move')
+  assert.equal(describeAttempt(p, sq('c1'), sq('e3')).title.en, "The bishop's path is blocked")
+  const mate = play(['f2-f3', 'e7-e5', 'g2-g4', 'd8-h4'])
+  assert.equal(describeStatus(mate).title.en, 'Checkmate! Black wins')
+  const promo = play(['e2-e4', 'a7-a6', 'e4-e5', 'f7-f5', 'e5-f6', 'a6-a5', 'f6-g7', 'a5-a4'])
+  assert.deepEqual(describePromotion(promo, sq('g7'), sq('h8'), 'R').title, {
+    pl: 'Promocja pionka na wieżę',
+    en: 'Pawn promotion to rook',
+  })
 })

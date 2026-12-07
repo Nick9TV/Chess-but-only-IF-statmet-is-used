@@ -82,8 +82,20 @@ test('no moves = no answer', () => {
 })
 
 test('code preview for bot moves', () => {
-  assert.equal(describeBotMove('bot500', { reason: 'random' }).title, 'Bot 500 gra losowy ruch')
-  assert.equal(describeBotMove('bot1500', { reason: 'search', depth: 3, score: 20 }).title, 'Bot 1500 sprawdza 3 posunięcia naprzód')
-  assert.equal(describeBotMove('bot2000', { reason: 'search', depth: 5, score: 20 }).title, 'Bot 2000 sprawdza 5 posunięć naprzód')
-  assert.equal(describeBotMove('bot2000', { reason: 'search', depth: 2, score: 99999 }).snippet, 'botMate')
+  assert.deepEqual(describeBotMove('bot500', { reason: 'random' }).title, {
+    pl: 'Bot 500 gra losowy ruch',
+    en: 'Bot 500 plays a random move',
+  })
+  assert.deepEqual(describeBotMove('bot1500', { reason: 'search', depth: 3, score: 20 }).title, {
+    pl: 'Bot 1500 sprawdza 3 posunięcia naprzód',
+    en: 'Bot 1500 looks 3 moves ahead',
+  })
+  assert.deepEqual(describeBotMove('bot2000', { reason: 'search', depth: 1, score: 20 }).title, {
+    pl: 'Bot 2000 sprawdza 1 posunięcie naprzód',
+    en: 'Bot 2000 looks 1 move ahead',
+  })
+  assert.equal(describeBotMove('bot2000', { reason: 'search', depth: 5, score: 20 }).title.pl, 'Bot 2000 sprawdza 5 posunięć naprzód')
+  const mate = describeBotMove('bot2000', { reason: 'search', depth: 2, score: 99999 })
+  assert.equal(mate.snippet, 'botMate')
+  assert.equal(mate.title.en, 'Bot 2000 sees a checkmate!')
 })

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { LEVELS } from '../bot/engine.js'
+import { t } from '../i18n.js'
 
 function LevelButton({ level, onStart }) {
   return (
     <button type="button" className="menu-button" onClick={() => onStart(level)}>
-      <span className="menu-label">{LEVELS[level].label}</span>
+      <span className="menu-label">{t(LEVELS[level].label)}</span>
       <span className="menu-info">{LEVELS[level].name}</span>
     </button>
   )
@@ -18,7 +19,7 @@ function StartScreen({ onStart }) {
     return (
       <section className="start" aria-labelledby="start-title">
         <h1 id="start-title" className="start-title">
-          Choose difficulty
+          {t('chooseDifficulty')}
         </h1>
         <div className="menu">
           <LevelButton level="bot500" onStart={onStart} />
@@ -26,7 +27,7 @@ function StartScreen({ onStart }) {
           <LevelButton level="bot2000" onStart={onStart} />
         </div>
         <button type="button" className="menu-back" onClick={() => setStep('mode')}>
-          ← Back
+          {t('back')}
         </button>
       </section>
     )
@@ -34,18 +35,18 @@ function StartScreen({ onStart }) {
 
   return (
     <section className="start" aria-labelledby="start-title">
-      <p className="start-eyebrow">Chess but only IF statement is used</p>
+      <p className="start-eyebrow">{t('gameTitle')}</p>
       <h1 id="start-title" className="start-title">
-        New game
+        {t('newGame')}
       </h1>
       <div className="menu">
         <button type="button" className="menu-button" onClick={() => setStep('level')}>
-          <span className="menu-label">Bot</span>
-          <span className="menu-info">Play against the computer</span>
+          <span className="menu-label">{t('bot')}</span>
+          <span className="menu-info">{t('botInfo')}</span>
         </button>
         <button type="button" className="menu-button" onClick={() => onStart('human')}>
-          <span className="menu-label">Friend</span>
-          <span className="menu-info">Two players on one screen</span>
+          <span className="menu-label">{t('friend')}</span>
+          <span className="menu-info">{t('friendInfo')}</span>
         </button>
       </div>
     </section>
