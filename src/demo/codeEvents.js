@@ -3,6 +3,7 @@
 // Every function returns an event { title, snippet, line } (or null) for sendCode().
 
 import { colOf, rowOf } from '../logic/board.js'
+import { LEVELS, MATE } from '../bot/engine.js'
 import { canMove } from '../logic/moves.js'
 import {
   followsPieceRules,
@@ -233,4 +234,36 @@ export function describeStatus(position) {
     return event('Pat — remis', 'status', 'stalemate')
   }
   return null
+}
+
+// "1 posunięcie", "3 posunięcia", "5 posunięć": Polish plural, with ifs of course.
+function movesWord(count) {
+  if (count === 1) {
+    return 'posunięcie'
+  }
+  const lastDigit = count % 10
+  const lastTwo = count % 100
+  if (lastDigit >= 2) {
+    if (lastDigit <= 4) {
+      if (lastTwo < 12) {
+        return 'posunięcia'
+      }
+      if (lastTwo > 14) {
+        return 'posunięcia'
+      }
+    }
+  }
+  return 'posunięć'
+}
+
+// The bot just chose `move` (from src/bot/engine.js chooseMove).
+export function describeBotMove(levelName, move) {
+  const name = LEVELS[levelName].name
+  if (move.reason === 'random') {
+    return event(name + ' gra losowy ruch', 'botRandom', 'random')
+  }
+  if (move.score > MATE - 1000) {
+    return event(name + ' widzi mata!', 'botMate', 'mate')
+  }
+  return event(name + ' sprawdza ' + move.depth + ' ' + movesWord(move.depth) + ' naprzód', 'botSearch', 'cutoff')
 }

@@ -1,5 +1,5 @@
 // Real pieces of the game's code, shown on the website next to the game.
-// Each one is copied word for word from src/logic/ (only the indentation is removed).
+// Each one is copied word for word from src/logic/ or src/bot/ (only the indentation is removed).
 // `npm test` (tests/snippets.test.js) fails if a snippet no longer matches the real code,
 // so after changing the game logic, update the snippet here too.
 //
@@ -219,5 +219,42 @@ if (inCheck) {
 }
 return 'playing'`,
     lines: { checkmate: 4, stalemate: 7, check: 9 },
+  },
+  botRandom: {
+    file: 'src/bot/engine.js',
+    code: `// Weak bot: sometimes it just plays any legal move.
+if (Math.random() < level.randomMoveChance) {
+  return answer(pickRandom(moves), 'random', 0, 0)
+}`,
+    lines: { random: 1 },
+  },
+  botSearch: {
+    file: 'src/bot/engine.js',
+    code: `function tryMoves(moves, i, depth, alpha, beta, ply, search) {
+  if (i === moves.length) {
+    return alpha
+  }
+  const score = -negamax(moves[i].next, depth - 1, -beta, -alpha, ply + 1, search)
+  if (score >= beta) {
+    return beta // the opponent would never allow this line
+  }
+  let best = alpha
+  if (score > best) {
+    best = score
+  }
+  return tryMoves(moves, i + 1, depth, best, beta, ply, search)
+}`,
+    lines: { cutoff: 5, better: 9 },
+  },
+  botMate: {
+    file: 'src/bot/engine.js',
+    code: `if (moves.length === 0) {
+  // No moves: checkmate (sooner is worse) or stalemate (a draw).
+  if (isKingAttacked(position.board, position.turn)) {
+    return -MATE + ply
+  }
+  return 0
+}`,
+    lines: { mate: 2 },
   },
 }

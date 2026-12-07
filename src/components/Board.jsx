@@ -1,10 +1,16 @@
 import Square from './Square.jsx'
 
 // No .map() allowed, so the 64 squares are rendered with recursion:
-// draw square `index`, then ask for the rest, and stop with an `if` at 64.
-function renderSquares(props, index, squares) {
-  if (index === 64) {
+// draw square number `place`, then ask for the rest, and stop with an `if` at 64.
+// When the board is flipped (you play Black), the squares are drawn in reverse order.
+function renderSquares(props, place, squares) {
+  if (place === 64) {
     return squares
+  }
+
+  let index = place
+  if (props.flipped) {
+    index = 63 - place
   }
 
   let isSelected = false
@@ -22,6 +28,16 @@ function renderSquares(props, index, squares) {
     isChecked = true
   }
 
+  let isLastMove = false
+  if (props.lastMove !== null) {
+    if (index === props.lastMove.from) {
+      isLastMove = true
+    }
+    if (index === props.lastMove.to) {
+      isLastMove = true
+    }
+  }
+
   squares.push(
     <Square
       key={index}
@@ -30,10 +46,12 @@ function renderSquares(props, index, squares) {
       isSelected={isSelected}
       isTarget={isTarget}
       isChecked={isChecked}
+      isLastMove={isLastMove}
+      flipped={props.flipped}
       onClick={() => props.onSquareClick(index)}
     />,
   )
-  return renderSquares(props, index + 1, squares)
+  return renderSquares(props, place + 1, squares)
 }
 
 function Board(props) {

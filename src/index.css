@@ -14,9 +14,9 @@
   --pad: 8px;
   --border: 4px;
   /* The board is as big as the frame allows. Portrait / narrow frames: board on top,
-     a one-line move strip under it. The numbers are the heights of the title, status,
-     move strip and buttons. */
-  --board: max(160px, min(100vw - 2 * var(--pad) - 2 * var(--border), 100vh - 178px));
+     a one-line move strip under it. The numbers are the heights of the title, settings,
+     status, move strip and buttons. */
+  --board: max(160px, min(100vw - 2 * var(--pad) - 2 * var(--border), 100vh - 216px));
   --square: calc(var(--board) / 8);
 }
 
@@ -24,7 +24,7 @@
 @media (min-aspect-ratio: 5/4) and (min-width: 520px) {
   :root {
     --side: clamp(140px, 24vw, 230px);
-    --board: max(160px, min(100vh - 132px, 100vw - var(--side) - 3 * var(--pad) - 2 * var(--border) - 12px));
+    --board: max(160px, min(100vh - 170px, 100vw - var(--side) - 3 * var(--pad) - 2 * var(--border) - 12px));
   }
 }
 
@@ -70,6 +70,45 @@ h1 {
   margin: 0;
   min-height: 1.3em;
   font-size: clamp(0.85rem, 3vw, 1.05rem);
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+}
+
+.setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #bbb;
+}
+
+.setting select {
+  min-height: 30px;
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: #eee;
+  background: #3a3733;
+  border: 1px solid #5d5a55;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Narrow frames: hide the words next to the menus (screen readers still read them). */
+@media (max-width: 479px) {
+  .setting span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .status.game-over {
@@ -153,6 +192,10 @@ h1 {
 .coord.file {
   bottom: 2px;
   right: 3px;
+}
+
+.square.last-move {
+  background-image: linear-gradient(rgba(246, 246, 105, 0.42), rgba(246, 246, 105, 0.42));
 }
 
 .square.selected {

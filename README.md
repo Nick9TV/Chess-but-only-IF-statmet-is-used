@@ -76,8 +76,9 @@ window.addEventListener('message', (event) => {
 
 Opened on its own (not in a frame), the game sends nothing.
 
-- `src/codeSnippets.js` holds the code fragments, copied word for word from `src/logic/`.
-- `src/demo/codeEvents.js` decides which fragment and line explain each move.
+- `src/codeSnippets.js` holds the code fragments, copied word for word from `src/logic/` and `src/bot/`.
+- `src/demo/codeEvents.js` decides which fragment and line explain each move
+  (bot moves too: "Bot 2000 sprawdza 5 posunięć naprzód", "Bot 500 gra losowy ruch").
 - `npm test` fails if a fragment no longer matches the real code, so after changing the
   game logic, update `src/codeSnippets.js` too.
 
@@ -89,10 +90,27 @@ Opened on its own (not in a frame), the game sends nothing.
 - Possible moves shown as dots when you select a piece
 - Move history in standard chess notation (`e4`, `Nf3`, `O-O`, `exd6`, `Qh4#`)
 - Undo and New game buttons
+- Play a friend on the same screen, or one of three bots (you pick White or Black)
+
+## Bots
+
+| Bot      | How it plays |
+| -------- | ------------ |
+| Bot 500  | Looks one move ahead with a lot of random "noise", and almost half the time just plays any legal move. Hangs pieces like a beginner. |
+| Bot 1500 | Looks 3 half-moves ahead (its move, yours, its move), finishes all captures before judging a position, with a little noise. |
+| Bot 2000 | Thinks up to 2.5 s: looks deeper and deeper (usually 5–6 half-moves), finishes all captures, almost no noise. |
+
+The numbers are rough club-player strengths, not official ratings.
+
+The bot engine lives in `src/bot/` and follows the same rule as the rest of the game:
+only `if` statements and recursion. It has its own fast move generator (checked with the
+standard "perft" move counts in `tests/bot.test.js`), judges positions by material and
+piece-square tables, and searches with alpha-beta. It runs in a Web Worker, so the page
+never freezes while a bot thinks.
 
 Not included: draw by threefold repetition, the 50-move rule and insufficient material.
 
 ## Stats
 
-- `if` statements in the game: **259**
+- `if` statements in the game: **405**
 - loops, `switch`es and ternaries: **0**
