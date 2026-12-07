@@ -110,3 +110,27 @@ h1 {
   border: 5px solid rgba(0, 0, 0, 0.25);
   pointer-events: none;
 }
+
+.square.in-check {
+  background-image: radial-gradient(circle, #ff3b3b 0%, rgba(231, 0, 0, 0.6) 45%, transparent 75%);
+}
+
+.status.game-over {
+  font-weight: bold;
+  color: #ffd75e;
+}
+
+.new-game {
+  margin-top: 20px;
+  padding: 10px 22px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #81b64c;
+  color: #fff;
+  cursor: pointer;
+}
+
+.new-game:hover {
+  background: #95c95f;
+}

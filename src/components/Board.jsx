@@ -17,6 +17,11 @@ function renderSquares(props, index, squares) {
     isTarget = true
   }
 
+  let isChecked = false
+  if (index === props.checkedKing) {
+    isChecked = true
+  }
+
   squares.push(
     <Square
       key={index}
@@ -24,6 +29,7 @@ function renderSquares(props, index, squares) {
       piece={props.board[index]}
       isSelected={isSelected}
       isTarget={isTarget}
+      isChecked={isChecked}
       onClick={() => props.onSquareClick(index)}
     />,
   )

@@ -1,6 +1,6 @@
 import { colOf, fileLetter, isLightSquare, pieceSymbol, rankNumber, rowOf } from '../logic/board.js'
 
-function Square({ index, piece, isSelected, isTarget, onClick }) {
+function Square({ index, piece, isSelected, isTarget, isChecked, onClick }) {
   const row = rowOf(index)
   const col = colOf(index)
 
@@ -10,6 +10,9 @@ function Square({ index, piece, isSelected, isTarget, onClick }) {
   }
   if (isSelected) {
     className = className + ' selected'
+  }
+  if (isChecked) {
+    className = className + ' in-check'
   }
 
   let pieceClass = 'piece'
